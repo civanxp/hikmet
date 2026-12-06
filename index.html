@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hikmet Kartları</title>
+<meta name="description" content="Hadis, ayet ve dualar kaynaklarıyla bir arada. Günün hadisi, kütüphane, arama ve favoriler.">
+<meta name="theme-color" content="#0B3B33">
+<meta property="og:title" content="Hikmet Kartları">
+<meta property="og:description" content="Hadis, ayet ve dualar kaynaklarıyla bir arada.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%230B3B33'/%3E%3Crect x='11' y='11' width='26' height='26' fill='none' stroke='%23E3C070' stroke-width='2.5'/%3E%3Crect x='11' y='11' width='26' height='26' fill='none' stroke='%23E3C070' stroke-width='2.5' transform='rotate(45 24 24)'/%3E%3Ccircle cx='24' cy='24' r='3.5' fill='%23E3C070'/%3E%3C/svg%3E">
+<style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Lexend:wght@300;400;500;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+/* Layout: koyu yeşil giriş (günün hadisi), bugünün kartları, tek bir yapışkan sekme+arama çubuğuyla kütüphane, kaynak ilkesi. */
+:root {
+  --bg: #F2F4F1;
+  --surface: #FFFFFF;
+  --fg: #16211D;
+  --muted: #55655E;
+  --line: #D5DCD6;
+  --btn-line: #7A8A83;
+  --accent: #0E6B5A;
+  --accent-ink: #FFFFFF;
+  --gold: #8F6410;
+  --hero-bg: #0B3B33;
+  --hero-fg: #EAF3EF;
+  --hero-muted: #A9C4BA;
+  --hero-gold: #E3C070;
+  --hero-line: #2A5C52;
+  --hero-btn-line: #5E8F83;
+  --font-ui: 'Lexend', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-text: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --font-ar: 'Amiri', 'Traditional Arabic', 'Scheherazade New', serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D1512; --surface: #141F1B; --fg: #E8EFEB; --muted: #9AABA3;
+    --line: #26352F; --btn-line: #647870; --accent: #5CCBB0; --accent-ink: #06241D; --gold: #D9AE55;
+    --hero-bg: #0A2D27; --hero-line: #24574D;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D1512; --surface: #141F1B; --fg: #E8EFEB; --muted: #9AABA3;
+  --line: #26352F; --btn-line: #647870; --accent: #5CCBB0; --accent-ink: #06241D; --gold: #D9AE55;
+  --hero-bg: #0A2D27; --hero-line: #24574D;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg); color: var(--fg); overflow-x: clip;
+  font-family: var(--font-ui); font-size: 16px; line-height: 1.55;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+.gut { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.in { max-width: 1040px; margin: 0 auto; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hero :focus-visible, footer :focus-visible { outline-color: var(--hero-gold); }
+
+/* hero */
+.hero { background: var(--hero-bg); color: var(--hero-fg); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 4px 24px; flex-wrap: wrap; padding: 14px 0 4px; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; min-height: 44px; }
+.brand svg { width: 38px; height: 38px; color: var(--hero-gold); flex: none; }
+.brand b { font-weight: 600; font-size: 19px; letter-spacing: -0.01em; }
+.links { display: flex; gap: 22px; font-size: 15px; }
+.links a { text-decoration: none; color: var(--hero-muted); padding: 11px 0; min-height: 44px; display: inline-block; }
+.links a:hover { color: var(--hero-fg); }
+.heroGrid { display: grid; grid-template-columns: 1fr; gap: 28px; padding: 28px 0 52px; align-items: center; }
+.eyebrow { font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--hero-gold); font-weight: 500; }
+.hero h1 { font-size: clamp(30px, 6vw, 48px); line-height: 1.12; font-weight: 500; letter-spacing: -0.02em; margin: 14px 0 16px; text-wrap: balance; }
+.lead { color: var(--hero-muted); font-size: 17px; max-width: 46ch; margin: 0 0 24px; }
+.cta { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn { display: inline-block; padding: 13px 22px; border-radius: 8px; font-weight: 500; font-size: 16px; text-decoration: none; border: 1px solid var(--hero-gold); background: var(--hero-gold); color: #1B1405; }
+.btn.alt { background: transparent; color: var(--hero-fg); border-color: var(--hero-btn-line); }
+.btn:hover { filter: brightness(1.06); }
+.today { border: 1px solid var(--hero-line); border-radius: 12px; padding: 24px 22px 18px; min-width: 0; background: rgba(255,255,255,0.03); }
+.today .ar { font-size: clamp(30px, 6.5vw, 42px); line-height: 1.85; margin: 12px 0 12px; color: var(--hero-fg); }
+.today .tr { color: var(--hero-fg); }
+.today .src { color: var(--hero-muted); }
+.today .actions { border-top-color: var(--hero-line); }
+.today button, .today .abtn { color: var(--hero-fg); border-color: var(--hero-btn-line); }
+.today button:hover, .today .abtn:hover { color: var(--hero-gold); border-color: var(--hero-gold); }
+.today button.primary { background: var(--hero-gold); color: #1B1405; border-color: var(--hero-gold); }
+.today .tag, .today h3 { color: var(--hero-gold); }
+.today h3 { font-size: 17px; color: var(--hero-fg); }
+.today .partnote { color: var(--hero-muted); }
+
+/* sections */
+section { padding: 48px 0 0; }
+h2.sh { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 6px; }
+.sub { color: var(--muted); margin: 0 0 20px; max-width: 60ch; font-size: 16px; }
+.grid2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+
+/* library */
+.libbar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line);
+  margin-inline: calc(50% - 50vw); padding: 6px max(16px, env(safe-area-inset-left, 0px), calc(50vw - 520px)) 10px; }
+.libbar .row { max-width: 1040px; margin: 0 auto; }
+.tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); padding-right: 24px; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs a { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px; color: var(--muted); text-decoration: none; font-size: 15px; font-weight: 500; }
+.tabs a:hover { color: var(--fg); }
+.tabs a i { font-style: normal; font-size: 13px; opacity: .8; font-variant-numeric: tabular-nums; }
+.tabs a[aria-current="page"] { background: var(--accent); color: var(--accent-ink); }
+.search { margin-top: 4px; display: flex; gap: 8px; }
+.search input { flex: 1; min-width: 0; max-width: 460px; min-height: 44px; padding: 0 14px; font: inherit; font-size: 16px; color: var(--fg); background: var(--surface); border: 1px solid var(--btn-line); border-radius: 10px; }
+.search input::placeholder { color: var(--muted); }
+.status { margin: 14px 0 0; color: var(--muted); font-size: 15px; min-height: 1.4em; }
+.list { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 12px; align-items: start; }
+.tabnote { grid-column: 1 / -1; margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--muted); font-size: 15px; max-width: none; }
+.tabnote a { color: var(--accent); font-weight: 500; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 18px 14px; min-width: 0; }
+.tag { font-size: 12px; text-transform: uppercase; letter-spacing: 0.09em; font-weight: 600; color: var(--gold); }
+.card h3 { font-size: 17px; font-weight: 600; margin: 4px 0 10px; text-wrap: balance; }
+.ar { font-family: var(--font-ar); direction: rtl; text-align: right; font-size: 26px; line-height: 1.9; margin: 6px 0 6px; text-wrap: balance; }
+.partnote { font-size: 13.5px; color: var(--muted); margin: 0 0 8px; }
+.tr { font-family: var(--font-text); font-size: 18px; line-height: 1.6; margin: 8px 0 0; max-width: 65ch; }
+.src { color: var(--muted); font-size: 15px; margin: 10px 0 0; }
+.note { color: var(--muted); font-size: 14px; margin: 8px 0 0; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+button, .abtn { font: inherit; font-size: 15px; font-weight: 500; color: var(--fg); background: transparent; border: 1px solid var(--btn-line); border-radius: 8px; padding: 0 14px; min-height: 44px; cursor: pointer; display: inline-flex; align-items: center; text-decoration: none; }
+button:hover, .abtn:hover { border-color: var(--accent); color: var(--accent); }
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button.primary:hover { filter: brightness(1.08); color: var(--accent-ink); }
+button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.report { margin-left: auto; font-size: 14px; color: var(--muted); padding: 10px 2px; }
+.more { grid-column: 1 / -1; justify-self: center; }
+details { margin: 0; }
+summary { cursor: pointer; list-style: none; padding: 2px 0; display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; }
+summary::-webkit-details-marker { display: none; }
+summary > div { min-width: 0; }
+.tgl { flex: none; color: var(--accent); font-size: 14px; font-weight: 500; padding-top: 2px; }
+.tgl::after { content: "Göster ⌄"; }
+details[open] .tgl::after { content: "Gizle ⌃"; }
+details ul { margin: 12px 0 0; padding-left: 20px; font-family: var(--font-text); font-size: 17.5px; line-height: 1.6; }
+details li { margin-bottom: 6px; }
+.empty { color: var(--muted); padding: 24px 0; text-align: center; grid-column: 1 / -1; display: grid; gap: 12px; justify-items: center; }
+.totop { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 25; width: 48px; padding: 0; justify-content: center; background: var(--surface); box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+
+/* about */
+.principles { display: grid; grid-template-columns: 1fr; gap: 0; border-top: 1px solid var(--line); }
+.principles div { padding: 18px 0; border-bottom: 1px solid var(--line); }
+.principles b { display: block; font-weight: 600; margin-bottom: 4px; }
+.principles p { margin: 0; color: var(--muted); max-width: 62ch; }
+footer { margin-top: 56px; padding-block: 28px 40px; background: var(--hero-bg); color: var(--hero-muted); font-size: 14.5px; }
+footer .in { display: flex; gap: 12px 32px; flex-wrap: wrap; justify-content: space-between; }
+footer b { color: var(--hero-fg); font-weight: 600; }
+footer p { margin: 0; max-width: 62ch; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 10px 18px; border-radius: 999px; font-size: 15px; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 40; }
+.toast.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .toast { transition: none; } html { scroll-behavior: auto; } }
+@media (min-width: 820px) {
+  .heroGrid { grid-template-columns: 1.05fr 1fr; gap: 56px; padding: 48px 0 68px; }
+  .grid2 { grid-template-columns: 1fr 1fr; }
+  .list { grid-template-columns: 1fr 1fr; }
+  .card.wide { grid-column: 1 / -1; }
+  .principles { grid-template-columns: repeat(3, 1fr); gap: 32px; border-top: 0; }
+  .principles div { padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 0; }
+}
+@media (max-width: 420px) { .ar { font-size: 24px; } }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="gut"><div class="in">
+    <div class="top">
+      <a class="brand" href="#bugun"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="9" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="9" y="9" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.5" transform="rotate(45 24 24)"/><circle cx="24" cy="24" r="4" fill="currentColor"/></svg><b>Hikmet Kartları</b></a>
+      <nav class="links" aria-label="Ana menü"><a href="#bugun">Bugün</a><a href="#kutuphane">Kütüphane</a><a href="#hakkinda">Kaynak ilkemiz</a></nav>
+    </div>
+    <div class="heroGrid">
+      <div>
+        <div class="eyebrow" id="date"></div>
+        <h1>Hadis, ayet ve dualar. Her biri kaynağıyla.</h1>
+        <p class="lead">Her gün yeni bir kart okuyun, beğendiklerinizi kaydedin, kaynağıyla birlikte yakınlarınıza gönderin.</p>
+        <div class="cta"><a class="btn" href="#hadis">Kütüphaneye göz at</a><a class="btn alt" href="#hakkinda">Kaynak ilkemiz</a></div>
+      </div>
+      <div class="today" id="heroCard"></div>
+    </div>
+  </div></div>
+</div>
+
+<div class="gut"><div class="in">
+  <section id="bugun">
+    <h2 class="sh">Bugünün ayeti ve duası</h2>
+    <p class="sub">Kartlar her gün değişir.</p>
+    <div class="grid2" id="daily"></div>
+  </section>
+
+  <section id="kutuphane">
+    <h2 class="sh">Kütüphane</h2>
+    <div class="libbar"><div class="row">
+      <nav class="tabs" id="nav" aria-label="Kütüphane bölümleri"></nav>
+      <div class="search"><input id="q" type="search" placeholder="Tüm kartlarda ara: niyet, sabır, namaz…" aria-label="Tüm kartlarda ara" autocomplete="off"></div>
+    </div></div>
+    <p class="status" id="status" aria-live="polite"></p>
+    <div id="out" class="list"></div>
+  </section>
+
+  <section id="hakkinda">
+    <h2 class="sh">Kaynak ilkemiz</h2>
+    <p class="sub">Dinî bilgide en önemli şey doğruluktur. Bu yüzden her kartı şu ilkelerle hazırlıyoruz.</p>
+    <div class="principles">
+      <div><b>Her kartta kaynak</b><p>Hadislerde kitap ve bölüm, ayetlerde sure ve ayet numarası yazılıdır. Kaynağı olmayan bilgi yayımlanmaz.</p></div>
+      <div><b>Meal özetleri</b><p>Türkçe karşılıklar özet niteliğindedir. Ayetin tam anlamı için Diyanet meâline bakmanızı öneririz.</p></div>
+      <div><b>Fıkıh sorularında Hanefî mezhebi</b><p>İbadet ve soru-cevap kartları Hanefî mezhebine göredir ve fetva yerine geçmez. Emin olmadığınızda Diyanet Dinî Bilgiler Hattı'na (Alo 190) danışın.</p></div>
+    </div>
+  </section>
+</div></div>
+
+<footer class="gut"><div class="in">
+  <div><b>Hikmet Kartları</b><p>Hadis, ayet ve dualar kaynaklarıyla bir arada.</p></div>
+  <p id="footNote">İçerikler genel bilgilendirme amaçlıdır.</p>
+</div></footer>
+<button type="button" class="totop" id="totop" aria-label="Sayfanın başına dön" hidden>↑</button>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+var CONTACT = ''; /* Hata bildirimleri için e-posta adresi, örn. 'iletisim@alanadi.com'. Boşsa "Hata bildir" bağlantısı gösterilmez. */
+var DATA = [
+/* HADİS */
+{id:'h1',type:'hadis',title:'Niyet',ar:'إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ',tr:'Ameller niyetlere göredir. Herkes için yalnızca niyet ettiği vardır.',src:'Buhârî, Bed’ü’l-Vahy 1; Müslim, İmâre 155'},
+{id:'h2',type:'hadis',title:'Kur’an’ı öğrenmek',ar:'خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ',tr:'Sizin en hayırlınız Kur’an’ı öğrenen ve öğretendir.',src:'Buhârî, Fezâilü’l-Kur’ân 21'},
+{id:'h3',type:'hadis',title:'Gerçek Müslüman',tr:'Müslüman, diğer Müslümanların dilinden ve elinden zarar görmediği kişidir.',src:'Buhârî, Îmân 4; Müslim, Îmân 64'},
+{id:'h4',type:'hadis',title:'Kardeşin için istemek',tr:'Sizden biri, kendisi için istediğini kardeşi için de istemedikçe gerçek anlamda iman etmiş olmaz.',src:'Buhârî, Îmân 7; Müslim, Îmân 71'},
+{id:'h5',type:'hadis',title:'Temizlik',ar:'الطُّهُورُ شَطْرُ الْإِيمَانِ',tr:'Temizlik imanın yarısıdır.',src:'Müslim, Tahâret 1'},
+{id:'h6',type:'hadis',title:'Kolaylaştırın',tr:'Kolaylaştırın, zorlaştırmayın; müjdeleyin, nefret ettirmeyin.',src:'Buhârî, İlim 11; Müslim, Cihâd 8'},
+{id:'h7',type:'hadis',title:'Tebessüm',ar:'تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ لَكَ صَدَقَةٌ',tr:'Kardeşinin yüzüne tebessüm etmen senin için sadakadır.',src:'Tirmizî, Birr 36'},
+{id:'h8',type:'hadis',title:'Allah kalplere bakar',tr:'Allah sizin suretlerinize ve mallarınıza bakmaz; kalplerinize ve amellerinize bakar.',src:'Müslim, Birr 33'},
+{id:'h9',type:'hadis',title:'İslam’ın temelleri',tr:'İslam beş şey üzerine kurulmuştur: Allah’tan başka ilah olmadığına ve Muhammed’in Allah’ın elçisi olduğuna şahitlik etmek, namaz kılmak, zekât vermek, hacca gitmek ve Ramazan orucunu tutmak.',src:'Buhârî, Îmân 1; Müslim, Îmân 22'},
+{id:'h10',type:'hadis',title:'Ya hayır söyle ya sus',ar:'فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ',tr:'Allah’a ve ahiret gününe iman eden, ya hayır söylesin ya da sussun.',src:'Buhârî, Edeb 31; Müslim, Îmân 74'},
+{id:'h11',type:'hadis',title:'Dua ibadettir',ar:'الدُّعَاءُ هُوَ الْعِبَادَةُ',tr:'Dua ibadetin ta kendisidir.',src:'Ebû Dâvûd, Salât 358; Tirmizî, Tefsîr 2969'},
+{id:'h12',type:'hadis',title:'Hayra vesile olmak',ar:'الدَّالُّ عَلَى الْخَيْرِ كَفَاعِلِهِ',tr:'Hayra vesile olan, onu yapan gibi sevap kazanır.',src:'Müslim, İmâre 133'},
+{id:'h13',type:'hadis',title:'Din nasihattir',tr:'Din samimiyetle öğüt vermek ve iyiliği istemektir.',src:'Müslim, Îmân 95'},
+{id:'h14',type:'hadis',title:'Haya',tr:'Haya imandandır.',src:'Buhârî, Îmân 16; Müslim, Îmân 59'},
+{id:'h15',type:'hadis',title:'Doğruluk',tr:'Doğruluktan ayrılmayın. Çünkü doğruluk iyiliğe, iyilik de cennete götürür.',src:'Buhârî, Edeb 69; Müslim, Birr 105'},
+{id:'h16',type:'hadis',title:'Gerçek güç',tr:'Güçlü kişi güreşte yenen değil, öfkelendiği anda kendine hâkim olandır.',src:'Buhârî, Edeb 76; Müslim, Birr 107'},
+{id:'h17',type:'hadis',title:'Dünyada yolcu gibi',tr:'Dünyada sanki bir garip ya da bir yolcu gibi ol.',src:'Buhârî, Rikâk 3'},
+{id:'h18',type:'hadis',title:'Sadaka',tr:'Sadaka hiçbir malı eksiltmez.',src:'Müslim, Birr 69'},
+{id:'h19',type:'hadis',title:'Komşuya eziyet etmemek',tr:'Allah’a ve ahiret gününe iman eden, komşusuna eziyet etmesin.',src:'Buhârî, Edeb 31'},
+/* AYET */
+{id:'a1',part:true,type:'ayet',title:'Kalpler huzur bulur',ar:'أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ',tr:'Biliniz ki kalpler ancak Allah’ı anmakla huzur bulur.',src:'Ra’d suresi, 13/28'},
+{id:'a2',type:'ayet',title:'Zorlukla birlikte kolaylık',ar:'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا',tr:'Şüphesiz zorlukla beraber bir kolaylık vardır. Evet, zorlukla beraber bir kolaylık daha vardır.',src:'İnşirâh suresi, 94/5-6'},
+{id:'a3',type:'ayet',title:'Sabır',ar:'يَا أَيُّهَا الَّذِينَ آمَنُوا اسْتَعِينُوا بِالصَّبْرِ وَالصَّلَاةِ ۚ إِنَّ اللَّهَ مَعَ الصَّابِرِينَ',tr:'Ey iman edenler, sabır ve namazla yardım dileyin. Şüphesiz Allah sabredenlerle beraberdir.',src:'Bakara suresi, 2/153'},
+{id:'a4',part:true,type:'ayet',title:'Rahmetten ümit kesme',ar:'لَا تَقْنَطُوا مِنْ رَحْمَةِ اللَّهِ',tr:'Allah’ın rahmetinden ümidinizi kesmeyin.',src:'Zümer suresi, 39/53'},
+{id:'a5',part:true,type:'ayet',title:'Güç yettiği kadar',ar:'لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا',tr:'Allah hiç kimseye gücünün yeteceğinden fazlasını yüklemez.',src:'Bakara suresi, 2/286'},
+{id:'a6',type:'ayet',title:'Üstünlük takvadadır',ar:'يَا أَيُّهَا النَّاسُ إِنَّا خَلَقْنَاكُمْ مِنْ ذَكَرٍ وَأُنْثَىٰ وَجَعَلْنَاكُمْ شُعُوبًا وَقَبَائِلَ لِتَعَارَفُوا ۚ إِنَّ أَكْرَمَكُمْ عِنْدَ اللَّهِ أَتْقَاكُمْ ۚ إِنَّ اللَّهَ عَلِيمٌ خَبِيرٌ',tr:'Ey insanlar, sizi bir erkek ve bir dişiden yarattık ve tanışmanız için sizi milletlere ve kabilelere ayırdık. Allah katında en değerli olanınız, en çok takva sahibi olanınızdır. Şüphesiz Allah bilendir, haberdardır.',src:'Hucurât suresi, 49/13'},
+{id:'a7',type:'ayet',title:'İhlâs suresi',ar:'قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ',tr:'De ki: O, Allah’tır, tektir. Allah sameddir (hiçbir şeye muhtaç değildir). O doğurmamış ve doğurulmamıştır. Hiçbir şey O’na denk değildir.',src:'İhlâs suresi, 112/1-4'},
+{id:'a8',part:true,type:'ayet',title:'Beni anın',ar:'فَاذْكُرُونِي أَذْكُرْكُمْ',tr:'Siz beni anın ki ben de sizi anayım.',src:'Bakara suresi, 2/152'},
+{id:'a9',type:'ayet',title:'Fâtiha suresi',ar:'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ۝ الرَّحْمَٰنِ الرَّحِيمِ ۝ مَالِكِ يَوْمِ الدِّينِ ۝ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ۝ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ۝ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ',tr:'Rahmân ve Rahîm olan Allah’ın adıyla. Hamd, âlemlerin Rabbi Allah’a mahsustur. O, Rahmân’dır, Rahîm’dir, din gününün sahibidir. Yalnız sana kulluk eder, yalnız senden yardım dileriz. Bizi doğru yola ilet; kendilerine nimet verdiklerinin yoluna, gazaba uğrayanların ve sapkınların yoluna değil.',src:'Fâtiha suresi, 1/1-7'},
+{id:'a10',type:'ayet',title:'Ayetü’l-Kürsî',ar:'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ',tr:'Allah’tan başka ilah yoktur. O, diridir, her şeyi ayakta tutandır. O’nu ne uyuklama tutar ne uyku. Göklerdeki ve yerdeki her şey O’nundur. İzni olmadan O’nun katında kim şefaat edebilir? O, kulların önlerindekini ve arkalarındakini bilir. O’nun dilediği dışında, ilminden hiçbir şeyi kavrayamazlar. Kürsîsi gökleri ve yeri kuşatmıştır; onları korumak O’na ağır gelmez. O yücedir, büyüktür.',src:'Bakara suresi, 2/255'},
+{id:'a11',type:'ayet',title:'Felak suresi',ar:'قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِنْ شَرِّ مَا خَلَقَ ۝ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ',tr:'De ki: Yarattığı şeylerin şerrinden, karanlığı çöktüğünde gecenin şerrinden, düğümlere üfleyenlerin şerrinden ve haset ettiği zaman hasetçinin şerrinden, sabahın Rabbine sığınırım.',src:'Felak suresi, 113/1-5'},
+{id:'a12',type:'ayet',title:'Nâs suresi',ar:'قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ',tr:'De ki: İnsanların Rabbine, insanların hükümdarına, insanların ilahına sığınırım; insanların kalplerine vesvese veren, sinsi vesvesecinin şerrinden; ister cinlerden olsun ister insanlardan.',src:'Nâs suresi, 114/1-6'},
+{id:'a13',type:'ayet',title:'Gevşemeyin, üzülmeyin',ar:'وَلَا تَهِنُوا وَلَا تَحْزَنُوا وَأَنْتُمُ الْأَعْلَوْنَ إِنْ كُنْتُمْ مُؤْمِنِينَ',tr:'Gevşemeyin, üzülmeyin. Eğer gerçekten inanıyorsanız üstün olan sizsiniz.',src:'Âl-i İmrân suresi, 3/139'},
+{id:'a14',part:true,type:'ayet',title:'Anne babaya iyilik',ar:'وَقَضَىٰ رَبُّكَ أَلَّا تَعْبُدُوا إِلَّا إِيَّاهُ وَبِالْوَالِدَيْنِ إِحْسَانًا',tr:'Rabbin, yalnız kendisine kulluk etmenizi ve ana babaya iyi davranmanızı emretti.',src:'İsrâ suresi, 17/23'},
+/* DUA */
+{id:'d1',type:'dua',title:'Dünya ve ahiret iyiliği',ar:'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',tr:'Rabbimiz, bize dünyada da iyilik ver, ahirette de iyilik ver ve bizi ateş azabından koru.',src:'Bakara suresi, 2/201'},
+{id:'d2',type:'dua',title:'Yemekten sonra',ar:'الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مُسْلِمِينَ',tr:'Bizi yedirip içiren ve bizi Müslümanlardan kılan Allah’a hamdolsun. (Yemeğe “Bismillah” diyerek başlanır.)',src:'Ebû Dâvûd, Et’ime 54'},
+{id:'d3',type:'dua',title:'Uyanınca',ar:'الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ',tr:'Bizi öldürdükten sonra dirilten Allah’a hamdolsun. Dönüş de O’nadır.',src:'Buhârî, Deavât 7'},
+{id:'d4',type:'dua',title:'Uyumadan önce',ar:'بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا',tr:'Allah’ım, senin adınla ölür (uyur) ve dirilirim (uyanırım).',src:'Buhârî, Deavât 7'},
+{id:'d5',type:'dua',title:'Evden çıkarken',ar:'بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',tr:'Allah’ın adıyla, Allah’a dayandım. Güç ve kuvvet ancak Allah’tandır.',src:'Ebû Dâvûd, Edeb 101; Tirmizî, Deavât 34'},
+{id:'d6',type:'dua',title:'Namaz sonrası tesbihat',ar:'سُبْحَانَ اللَّهِ · الْحَمْدُ لِلَّهِ · اللَّهُ أَكْبَرُ',tr:'Farz namazların ardından 33’er defa “Sübhânallah”, “Elhamdülillâh” ve “Allâhu ekber” denir.',src:'Müslim, Mesâcid 146'},
+{id:'d7',type:'dua',title:'İlim duası',ar:'رَبِّ زِدْنِي عِلْمًا',tr:'Rabbim, ilmimi artır.',src:'Tâhâ suresi, 20/114'},
+{id:'d8',type:'dua',title:'Tevbe ve bağışlanma',ar:'رَبَّنَا ظَلَمْنَا أَنْفُسَنَا وَإِنْ لَمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ',tr:'Rabbimiz, kendimize zulmettik. Bizi bağışlamaz ve bize merhamet etmezsen mutlaka ziyana uğrayanlardan oluruz.',src:'A’râf suresi, 7/23'},
+{id:'d9',type:'dua',title:'Hasbünallah',ar:'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ',tr:'Allah bize yeter, O ne güzel vekildir.',src:'Âl-i İmrân suresi, 3/173'},
+{id:'d10',type:'dua',title:'Unutma ve hata',ar:'رَبَّنَا لَا تُؤَاخِذْنَا إِنْ نَسِينَا أَوْ أَخْطَأْنَا',tr:'Rabbimiz, unutursak veya yanılırsak bizi sorumlu tutma.',src:'Bakara suresi, 2/286'},
+{id:'d11',type:'dua',title:'Salavat',ar:'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ',tr:'Allah’ım, Muhammed’e ve Muhammed’in âline rahmet eyle. (Namazlarda okunan salavatın ilk kısmıdır.)',src:'Buhârî, Enbiyâ 10'},
+/* İBADET */
+{id:'i1',type:'ibadet',title:'İslam’ın beş şartı',list:['Kelime-i şehâdet getirmek','Beş vakit namaz kılmak','Zekât vermek','Ramazan orucunu tutmak','Gücü yetene ömürde bir kez hac'],src:'Buhârî, Îmân 1; Müslim, Îmân 22'},
+{id:'i2',type:'ibadet',title:'İmanın altı şartı',list:['Allah’a iman','Meleklere iman','Kitaplara iman','Peygamberlere iman','Ahiret gününe iman','Kadere, hayrın ve şerrin Allah’tan olduğuna iman'],src:'Müslim, Îmân 1 (Cibrîl hadisi)'},
+{id:'i3',type:'ibadet',title:'Beş vakit namaz ve rekâtları',list:['Sabah: 2 sünnet, 2 farz','Öğle: 4 ilk sünnet, 4 farz, 2 son sünnet','İkindi: 4 sünnet (gayr-i müekked), 4 farz','Akşam: 3 farz, 2 sünnet','Yatsı: 4 sünnet (gayr-i müekked), 4 farz, 2 sünnet, 3 vitir','Cuma günü öğle yerine cuma namazı: 4 sünnet, 2 farz, 4 son sünnet'],src:'Hanefî mezhebine göre; Diyanet İlmihâli'},
+{id:'i4',type:'ibadet',title:'Abdestin farzları',list:['Yüzü yıkamak','Kolları dirseklerle birlikte yıkamak','Başın dörtte birini mesh etmek','Ayakları topuklarla birlikte yıkamak'],note:'Besmele, el yıkama, ağza ve buruna su verme, sıraya uymak gibi uygulamalar sünnettir.',src:'Mâide suresi, 5/6; Hanefî mezhebine göre'},
+{id:'i5',type:'ibadet',title:'Gusül abdestinin farzları',list:['Ağıza su vermek','Buruna su vermek','Bütün vücudu yıkamak'],src:'Hanefî mezhebine göre; Mâide suresi, 5/6'},
+{id:'i6',type:'ibadet',title:'Oruç',list:['Ramazan ayında, imsak vaktinden akşam ezanına kadar tutulur.','Yemek, içmek ve cinsel ilişkiden uzak durulur; niyet gerekir.','Hasta ve yolcu, daha sonra kaza etmek üzere oruç tutmayabilir.'],src:'Bakara suresi, 2/183-187'},
+{id:'i7',type:'ibadet',title:'Zekât',list:['Nisap miktarı mala sahip olmak ve üzerinden bir yıl geçmek gerekir.','Altın, gümüş ve para gibi mallarda oran kırkta birdir (%2,5).','Altında nisap yaklaşık 80 gramdır; güncel miktarı Diyanet’ten kontrol edin.','Verilecek yerler Tevbe suresinde sayılmıştır (Tevbe 9/60).'],src:'Tevbe suresi, 9/60; Diyanet İlmihâli'},
+{id:'i8',type:'ibadet',title:'Abdesti bozan şeyler',list:['Ön ve arka yoldan bir şey çıkması','Vücuttan akıp yayılan kan veya irin çıkması','Ağız dolusu kusmak','Yatarak veya bir yere dayanarak uyumak','Bayılmak veya aklın gitmesi','Namazda sesli gülmek (kahkaha)'],src:'Hanefî mezhebine göre; Diyanet İlmihâli'},
+{id:'i9',type:'ibadet',title:'Namazın şartları ve farzları',list:['Namaza girmeden önceki altı şart: hadesten temizlik, necasetten temizlik, setr-i avret (örtünme), kıbleye yönelmek, vakit ve niyet','Namazın içindeki altı farz: iftitah tekbiri, kıyam, kıraat, rükû, secde ve son oturuş (ka’de-i ahîre)'],src:'Hanefî mezhebine göre; Diyanet İlmihâli'},
+/* SORU */
+{id:'s1',type:'soru',title:'Teyemmüm nedir, nasıl yapılır?',list:['Su bulunmadığında ya da kullanılamadığında, abdest veya gusül yerine temiz toprakla yapılan temizliktir.','Niyet edilir, besmele çekilir.','Eller temiz toprağa vurulur ve yüz meshedilir.','Eller ikinci kez toprağa vurulur, kollar dirseklerle birlikte meshedilir.'],src:'Mâide suresi, 5/6; Hanefî mezhebine göre'},
+{id:'s2',type:'soru',title:'Cuma namazı kimlere farzdır?',list:['Hanefî mezhebine göre mukim (yolcu olmayan), sağlıklı, akıllı, ergen erkeklere farzdır.','Kadınlara farz değildir; kılarlarsa geçerli olur ve öğle namazının yerine geçer.'],src:'Cuma suresi, 62/9; Diyanet İlmihâli'},
+{id:'s3',type:'soru',title:'Uyuyakalınan ya da unutulan namaz ne olur?',list:['Hatırlandığında vakit beklenmeden kılınır.','Kaza edilen namazlar için “kaza” niyeti yapılır.'],note:'“Kim bir namazı unutur veya uyuyakalırsa, hatırladığında onu kılsın.”',src:'Buhârî, Mevâkît 37; Müslim, Mesâcid 314'},
+{id:'s4',type:'soru',title:'Yolculukta namaz nasıl kılınır?',list:['Hanefî mezhebine göre yaklaşık 90 km ve üzeri yolculukta dört rekâtlı farzlar iki rekât kılınır.','Gidilen yerde 15 gün veya daha fazla kalınacaksa kişi mukim sayılır ve tam kılar.','Sabah, akşam ve vitir namazları değişmez.'],src:'Nisâ suresi, 4/101; Diyanet İlmihâli'},
+{id:'s5',type:'soru',title:'Unutarak yiyip içmek orucu bozar mı?',list:['Oruçlu olduğunu unutarak yiyip içen kişinin orucu bozulmaz, orucuna devam eder.'],note:'“Oruçlu olan kimse unutup yer veya içerse orucunu tamamlasın; çünkü onu Allah yedirmiş ve içirmiştir.”',src:'Buhârî, Savm 26; Müslim, Sıyâm 171'}
+,
+{id:'s6',type:'soru',title:'Vitir namazı nedir?',list:['Hanefî mezhebine göre vâciptir.','Yatsı namazından sonra, üç rekât olarak kılınır.','Kaza edilmesi gerekir.'],src:'Hanefî mezhebine göre; Diyanet İlmihâli'},
+{id:'s7',type:'soru',title:'Hayız ve nifas döneminde namaz ve oruç',list:['Bu dönemlerde namaz kılınmaz ve oruç tutulmaz.','Namazların kazası gerekmez.','Tutulamayan Ramazan oruçları sonradan kaza edilir.'],src:'Hanefî mezhebine göre; Diyanet İlmihâli'},
+{id:'s8',type:'soru',title:'Cenaze namazı kimlere farzdır?',list:['Farz-ı kifâyedir; bir kısım Müslüman kılarsa diğerlerinden sorumluluk kalkar.','Hiç kimse kılmazsa herkes sorumlu olur.'],src:'Diyanet İlmihâli'}
+];
+
+var PAGE = 8;
+var TABS = ['hadis','ayet','dua','ibadet','soru','favori'];
+var TABNAME = {hadis:'Hadis',ayet:'Ayet',dua:'Dua',ibadet:'İbadet',soru:'Soru-Cevap',favori:'Favoriler'};
+var LABEL = {hadis:'Hadis',ayet:'Ayet · meal özeti',dua:'Dua',ibadet:'İbadet rehberi',soru:'Soru-Cevap'};
+var TABNOTE = {
+  hadis: 'Türkçe metinler hadislerin anlamını aktarır. Arapça metni görünmeyen kartlar anlam olarak verilmiştir; tam metin için kaynakta yazılı hadis kitabına bakın.',
+  ayet: 'Türkçe metinler meal özetidir. Ayetin tam anlamı için Diyanet meâline bakın.',
+  ibadet: 'fikih', soru: 'fikih'
+};
+var tab = 'hadis', shown = PAGE;
+var favs = [];
+try { favs = JSON.parse(localStorage.getItem('hk-favs') || '[]'); } catch (e) { favs = []; }
+function saveFavs() { try { localStorage.setItem('hk-favs', JSON.stringify(favs)); } catch (e) {} }
+
+var out = document.getElementById('out'), q = document.getElementById('q'), nav = document.getElementById('nav'), statusEl = document.getElementById('status');
+var toastEl = document.getElementById('toast'), toastT;
+function toast(m) { toastEl.textContent = m; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function () { toastEl.classList.remove('on'); }, 1900); }
+function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+
+function shareText(it) {
+  var parts = [it.title];
+  if (it.ar) parts.push(it.ar);
+  if (it.tr) parts.push(it.tr);
+  if (it.list) parts.push(it.list.map(function (x, i) { return (i + 1) + '. ' + x; }).join('\n'));
+  if (it.note) parts.push(it.note);
+  parts.push('Kaynak: ' + it.src + '\n— Hikmet Kartları');
+  return parts.join('\n\n');
+}
+function copy(text, msg) {
+  function fallback() {
+    var t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(t); toast(ok ? (msg || 'Kopyalandı') : 'Kopyalanamadı, metni seçip kopyalayın');
+  }
+  try { navigator.clipboard.writeText(text).then(function () { toast(msg || 'Kopyalandı'); }, fallback); } catch (e) { fallback(); }
+}
+function share(it) {
+  var text = shareText(it);
+  if (navigator.share) { navigator.share({ text: text }).catch(function () {}); return; }
+  var w = null;
+  try { w = window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank'); } catch (e) {}
+  if (w) { try { w.opener = null; } catch (e) {} } else { copy(text, 'Metin kopyalandı, istediğiniz yere yapıştırabilirsiniz'); }
+}
+function setFavBtn(b, on) {
+  b.textContent = '';
+  var s = el('span', '', on ? '★' : '☆'); s.setAttribute('aria-hidden', 'true');
+  b.appendChild(s); b.appendChild(document.createTextNode(' Favori'));
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+}
+function toggleFav(id) {
+  var i = favs.indexOf(id), on = i < 0;
+  if (on) favs.push(id); else favs.splice(i, 1);
+  saveFavs();
+  Array.prototype.forEach.call(document.querySelectorAll('button[data-fav="' + id + '"]'), function (b) { setFavBtn(b, on); });
+  renderTabs();
+  toast(on ? 'Favorilere eklendi' : 'Favorilerden çıkarıldı');
+}
+function actions(it) {
+  var a = el('div', 'actions');
+  var s = el('button', 'primary', 'Paylaş'); s.type = 'button'; s.addEventListener('click', function () { share(it); });
+  var c = el('button', '', 'Kopyala'); c.type = 'button'; c.addEventListener('click', function () { copy(shareText(it)); });
+  var f = el('button', ''); f.type = 'button'; f.setAttribute('data-fav', it.id);
+  setFavBtn(f, favs.indexOf(it.id) >= 0);
+  f.addEventListener('click', function () { toggleFav(it.id); });
+  a.appendChild(s); a.appendChild(c); a.appendChild(f);
+  if (CONTACT) {
+    var r = el('a', 'report', 'Hata bildir');
+    r.href = 'mailto:' + CONTACT + '?subject=' + encodeURIComponent('Hikmet Kartları hata bildirimi: ' + it.id) + '&body=' + encodeURIComponent('Kart: ' + it.title + ' (' + it.id + ')\nKaynak: ' + it.src + '\n\nBildirmek istediğiniz hata:\n');
+    a.appendChild(r);
+  }
+  return a;
+}
+function fill(c, it, opts) {
+  opts = opts || {};
+  var tagText = opts.tag || LABEL[it.type];
+  if (it.list) {
+    var d = document.createElement('details');
+    var s = document.createElement('summary');
+    var left = el('div');
+    left.appendChild(el('div', 'tag', tagText)); left.appendChild(el('h3', '', it.title));
+    s.appendChild(left); s.appendChild(el('span', 'tgl'));
+    d.appendChild(s);
+    var l = document.createElement('ul');
+    it.list.forEach(function (x) { l.appendChild(el('li', '', x)); });
+    d.appendChild(l);
+    if (it.note) d.appendChild(el('p', 'note', it.note));
+    c.appendChild(d);
+  } else {
+    c.appendChild(el('div', 'tag', tagText));
+    c.appendChild(el('h3', '', it.title));
+    if (it.ar) {
+      var ar = el('p', 'ar', it.ar); ar.setAttribute('lang', 'ar'); ar.setAttribute('dir', 'rtl'); c.appendChild(ar);
+      if (it.part) c.appendChild(el('p', 'partnote', 'Ayetin bir bölümü gösterilmektedir.'));
+    }
+    c.appendChild(el('p', 'tr', it.tr));
+  }
+  c.appendChild(el('p', 'src', 'Kaynak: ' + it.src));
+  c.appendChild(actions(it));
+}
+function card(it) {
+  var c = el('article', 'card');
+  if ((it.ar && it.ar.length > 180) || (it.list && it.list.length > 5)) c.classList.add('wide');
+  fill(c, it);
+  return c;
+}
+function norm(s) {
+  return s.toLocaleLowerCase('tr').replace(/ı/g, 'i').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’'ʼ`´‘]/g, '');
+}
+function matches(it, term) {
+  var hay = norm([it.title, it.tr || '', (it.list || []).join(' '), it.src, it.note || ''].join(' '));
+  return norm(term).split(/\s+/).every(function (w) { return hay.indexOf(w) >= 0; });
+}
+function dayIndex() { var n = new Date(), s = new Date(n.getFullYear(), 0, 0); return Math.floor((n - s) / 86400000); }
+function daily(type, needAr) {
+  var arr = DATA.filter(function (x) { return x.type === type && (!needAr || x.ar); });
+  return arr[dayIndex() % arr.length];
+}
+function countOf(k) { return k === 'favori' ? favs.length : DATA.filter(function (x) { return x.type === k; }).length; }
+
+function renderTabs() {
+  var searching = !!q.value.trim();
+  nav.textContent = '';
+  TABS.forEach(function (k) {
+    var a = el('a', ''); a.href = '#' + k;
+    a.appendChild(document.createTextNode(TABNAME[k]));
+    a.appendChild(el('i', '', String(countOf(k))));
+    if (k === tab && !searching) a.setAttribute('aria-current', 'page');
+    nav.appendChild(a);
+  });
+}
+function renderHero() {
+  var it = daily('hadis', true), h = document.getElementById('heroCard');
+  h.textContent = ''; fill(h, it, { tag: 'Günün hadisi' });
+}
+function renderDaily() {
+  var d = document.getElementById('daily'); d.textContent = '';
+  d.appendChild(card(daily('ayet', true))); d.appendChild(card(daily('dua')));
+}
+function tabNote(k) {
+  var t = TABNOTE[k]; if (!t) return null;
+  var p = el('p', 'tabnote');
+  if (t === 'fikih') {
+    p.appendChild(document.createTextNode('Bilgiler Hanefî mezhebine göredir ve fetva yerine geçmez. Emin değilseniz Diyanet Dinî Bilgiler Hattı’nı arayın: '));
+    var a = el('a', '', 'Alo 190'); a.href = 'tel:190'; p.appendChild(a); p.appendChild(document.createTextNode('.'));
+  } else p.textContent = t;
+  return p;
+}
+function renderLib() {
+  var term = q.value.trim(), searching = !!term;
+  renderTabs();
+  out.textContent = '';
+  var pool;
+  if (searching) pool = DATA.filter(function (it) { return matches(it, term); });
+  else if (tab === 'favori') pool = DATA.filter(function (it) { return favs.indexOf(it.id) >= 0; });
+  else pool = DATA.filter(function (it) { return it.type === tab; });
+
+  if (searching) statusEl.textContent = '“' + term + '” için tüm bölümlerde ' + pool.length + ' sonuç';
+  else statusEl.textContent = TABNAME[tab] + ': ' + pool.length + ' kart';
+
+  if (!searching) { var n = tabNote(tab); if (n) out.appendChild(n); }
+  if (!pool.length) {
+    var e = el('div', 'empty');
+    if (searching) {
+      e.appendChild(el('span', '', 'Sonuç bulunamadı. Başka bir sözcükle deneyin.'));
+      var cl = el('button', '', 'Aramayı temizle'); cl.type = 'button';
+      cl.addEventListener('click', function () { q.value = ''; renderLib(); q.focus(); });
+      e.appendChild(cl);
+    } else {
+      e.appendChild(el('span', '', 'Henüz favori kartınız yok. Bir kartın altındaki “Favori” düğmesine dokunun. Favoriler bu cihazda saklanır.'));
+    }
+    out.appendChild(e);
+    return;
+  }
+  var limit = searching ? pool.length : Math.min(shown, pool.length);
+  pool.slice(0, limit).forEach(function (it) { out.appendChild(card(it)); });
+  if (limit < pool.length) {
+    var m = el('button', 'more', 'Daha fazla göster (' + (pool.length - limit) + ' kart)'); m.type = 'button';
+    m.addEventListener('click', function () { shown += PAGE; renderLib(); });
+    out.appendChild(m);
+  }
+}
+function setTab(k, scroll) {
+  tab = k; shown = PAGE; q.value = '';
+  renderLib();
+  var cur = nav.querySelector('[aria-current="page"]');
+  if (cur) { try { cur.scrollIntoView({ inline: 'center', block: 'nearest' }); } catch (e) {} }
+  if (scroll) { var s = document.getElementById('kutuphane'); if (s) s.scrollIntoView(); }
+}
+function fromHash(scroll) {
+  var h = (location.hash || '').replace('#', '');
+  if (TABS.indexOf(h) >= 0) setTab(h, scroll);
+}
+document.addEventListener('click', function (e) {
+  var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+  if (!a) return;
+  var k = a.getAttribute('href').slice(1);
+  if (TABS.indexOf(k) >= 0) {
+    e.preventDefault(); setTab(k, true);
+    try { history.replaceState(null, '', '#' + k); } catch (x) {}
+  }
+});
+var topBtn = document.getElementById('totop');
+window.addEventListener('scroll', function () { topBtn.hidden = window.scrollY < 1400; }, { passive: true });
+topBtn.addEventListener('click', function () { window.scrollTo(0, 0); });
+
+document.getElementById('date').textContent = new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+if (CONTACT) document.getElementById('footNote').textContent = 'İçerikler genel bilgilendirme amaçlıdır. Bir hata görürseniz kartın altındaki “Hata bildir” bağlantısıyla bize yazın.';
+q.addEventListener('input', function () { renderLib(); });
+window.addEventListener('hashchange', function () { fromHash(true); });
+renderHero(); renderDaily(); renderLib(); fromHash(false);
+</script>
+
+</body>
+</html>
